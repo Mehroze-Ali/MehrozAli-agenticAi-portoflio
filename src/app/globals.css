@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-albert), sans-serif;
+  --color-ink: #070b0b;
+  --color-body: #c9dcd8;
+  --color-soft: #b9cac7;
+  --color-quiet: #93a5a2;
+  --color-pale: #e3f4f1;
+  --color-mint: #8fe3d5;
+  --color-mint-2: #7fd9cb;
+  --color-mint-3: #6cd0c1;
+  --color-line: #a8ece0;
+  --color-teal: #3aa598;
+  --color-stage: #0a1615;
+  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-glide: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+html { background: var(--color-ink); color-scheme: dark; scroll-behavior: smooth; }
+html:has(dialog[open]) { overflow: hidden; }
+html:has(dialog[open]) body { padding-right: var(--bar, 0px); }
+body { margin: 0; overflow-x: clip; background: var(--color-ink); color: var(--color-body); font: 400 16px/1.5 var(--font-sans); -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+button { cursor: pointer; }
+dialog:focus { outline: none; }
+dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; }
+
+/* the content column: 70px margins at 1440, less on small screens */
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 4.861vw, 70px); }
+
+/* 1px borders with a gradient */
+.edge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.2px; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+.live-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; }
+.live-canvas.is-ready { opacity: 1; }
+
+.name-gradient .split-char { background: linear-gradient(#fff 20%, #cfe9e4); background-clip: text; color: transparent; }
+
+.spin { animation: spin-slow 60s linear infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.float { animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { translate: 0 -10px; } }
+.wheel { animation: wheel 1.9s ease-in-out infinite; }
+@keyframes wheel { 0% { translate: 0 0; opacity: 1; } 70%, 100% { translate: 0 11px; opacity: 0; } }
+.rise { animation: rise 0.9s var(--ease-rise) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes rise { from { opacity: 0; translate: 0 34px; } }
+.swap { animation: swap 0.6s ease-out; }
+@keyframes swap { from { opacity: 0; } }
+
+/* prismatic glass */
+.prism { position: relative; display: inline-flex; flex: none; align-items: center; gap: calc(14 * var(--s, 1px)); padding: calc(8 * var(--s, 1px)) calc(24 * var(--s, 1px)) calc(8 * var(--s, 1px)) calc(8 * var(--s, 1px)); border-radius: 99px; color: #fff; line-height: 1; text-decoration: none; background: radial-gradient(120px 60px at var(--px, 20%) 0, #ffffff2b, #0000 70%), linear-gradient(#2a3534b8, #121a19c4); backdrop-filter: blur(16px) saturate(1.3); box-shadow: inset 0 0 0 1px #ffffff24, inset 0 0 0 5px #0000002e, inset 0 0 0 6px #ffffff14, inset 0 1px 1px #ffffff4d, 0 14px 34px #0006; transition: box-shadow 0.4s, background 0.4s; }
+.prism:active .cap { filter: brightness(1.35); }
+.prism.round { padding: 8px; }
+.prism.bare { background: none; box-shadow: none; backdrop-filter: none; padding: 8px 8px 8px 0; }
+.prism b { font-weight: 400; white-space: nowrap; }
+.rim { position: absolute; inset: 0; border-radius: inherit; padding: 1.3px; background: conic-gradient(from var(--a), #0000 0 8%, #ff5a3c88, #ffd84a99 14%, #fff 17%, #5fe3ff99 20%, #3b6bff88 24%, #0000 32% 58%, #ff4f9a66 64%, #fff8 67%, #56f0d088 71%, #0000 80%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: turn 9s linear infinite; opacity: 0.55; transition: opacity 0.4s; pointer-events: none; }
+.bare .rim { display: none; }
+.lens { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.lens i { position: absolute; inset: 0; border-radius: 50%; }
+.fire { background: conic-gradient(#050807 0deg, #1b2fd0 22deg, #29b6ff 38deg, #d9fff5 50deg, #fff 58deg, #ffe14d 68deg, #ff7a1a 80deg, #e3202e 92deg, #2a0b10 112deg, #050807 150deg, #071238 196deg, #2f55ff 214deg, #7df0ff 228deg, #fff 238deg, #ffd23d 250deg, #ff5a1f 262deg, #7a1020 280deg, #050807 312deg); mask: radial-gradient(closest-side, #0000 81%, #000 84% 97%, #0000 100%); animation: turn-lens 5s linear infinite; }
+.fire.two { animation: turn-lens 8s linear infinite reverse; mix-blend-mode: screen; opacity: 0.6; }
+.lens .fire.glow { inset: -5px; mask: radial-gradient(closest-side, #0000 66%, #000 82%, #0000 100%); filter: blur(7px); opacity: 0.7; transition: opacity 0.4s, filter 0.4s; }
+.lens .cap { inset: 13%; background: linear-gradient(145deg, #3a4746, #141c1b 70%); box-shadow: inset 0 1px 1px #ffffff59, 0 0 0 1px #0009; }
+.lens svg { position: relative; width: 46%; height: 46%; fill: none; stroke: #eef6f4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.prism:is(:hover, :focus-visible) .fire { animation-duration: 1.8s; }
+.prism:is(:hover, :focus-visible) .glow { opacity: 1; filter: blur(11px); }
+.prism:is(:hover, :focus-visible) .rim { opacity: 1; animation-duration: 3s; }
+@keyframes turn { to { --a: 360deg; } }
+@keyframes turn-lens { to { transform: rotate(360deg); } }
+
+/* project panel: --u is one design pixel, so it scales with the window as in the design */
+.panel { --u: 1px; width: 100%; height: 100%; background: transparent; overflow-y: auto; }
+.panel::backdrop, .drawer::backdrop, .menu::backdrop { background: rgb(3 6 6 / 0.82); animation: swap 0.25s ease-out; }
+.panel[open] { animation: panel-in 0.25s ease-out; }
+@keyframes panel-in { from { opacity: 0; translate: 0 14px; } }
+@media (width >= 1024px) {
+  .panel { --u: min(100vw / 1240, 100svh / 720); }
+}
+
+/* certificates and CV drawer */
+.drawer { position: fixed; inset: auto 0 0 0; width: 100%; height: 92svh; overflow: hidden; background: linear-gradient(#0f1b1a, #0a100f); border-radius: 12px 12px 0 0; box-shadow: inset 0 6px 44px rgb(58 165 152 / 0.3); }
+.drawer[open] { animation: drawer-up 0.5s var(--ease-rise); }
+.drawer.closing { animation: drawer-up 0.28s ease-in reverse forwards; }
+.closing::backdrop { opacity: 0; transition: opacity 0.28s; }
+@keyframes drawer-up { from { translate: 0 100%; } }
+@media (width >= 768px) {
+  .drawer { inset: 0 0 0 auto; width: min(760px, 88vw); height: 100%; border-radius: 12px 0 0 12px; }
+  .drawer[open] { animation-name: drawer-side; }
+  .drawer.closing { animation-name: drawer-side; }
+}
+@keyframes drawer-side { from { translate: 100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
+}
