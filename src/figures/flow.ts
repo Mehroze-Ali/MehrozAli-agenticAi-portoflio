@@ -1,4 +1,4 @@
-/* The hand of light, drawn as strands. Everything repeats every LOOP seconds.
+/* The hand of light and the services beam, drawn as strands. Everything repeats every LOOP seconds.
    Point attributes a = (distance along strand 0..1, phase, heat, mode).
    Modes: 0 drifts, 1 turns with the core, 2 shows only near the pointer, 3 stays still.
    Ported from the approved design: shaders, numbers and seeds are unchanged. */
@@ -9,8 +9,8 @@ type Rand = () => number;
 type Strand = { p: number[]; t0: number; t1: number; w: number; h: number; b: (t: number) => number; m?: number };
 type Dot = { p: number[]; t: number; w: number; h: number; b?: number; m?: number };
 type Scene = {
-  lines: Strand[]; dots: Dot[]; inLines: Strand[]; inDots: Dot[];
-  solid: typeof HAND; C: number[]; O: [number, number]; rock: number; light: string; sway: number; push: number;
+  lines: Strand[]; dots: Dot[]; inLines?: Strand[]; inDots?: Dot[];
+  solid?: typeof HAND; C?: number[]; O: [number, number]; rock: number; light: string; sway: number; push: number;
 };
 const LOOP = 12;
 
@@ -62,8 +62,8 @@ const createFlow = (cv: HTMLCanvasElement | OffscreenCanvas, S: Scene): Figure |
     };
     return { v: mesh(star, attrs), n: D.length };
   };
-  const l1 = pack(S.lines), d1 = points(S.dots), l2 = pack(S.inLines), d2 = points(S.inDots);
-  const sk = mesh(skin, { p: [new Float32Array(S.solid.p), 3], n: [new Float32Array(S.solid.n), 3], s: [new Float32Array(S.solid.s), 2] }, new Uint32Array(S.solid.f));
+  const l1 = pack(S.lines), d1 = points(S.dots), l2 = S.inLines && pack(S.inLines), d2 = S.inDots && points(S.inDots), solid = S.solid, C = S.C ?? [0, 0, 0];
+  const sk = solid && mesh(skin, { p: [new Float32Array(solid.p), 3], n: [new Float32Array(solid.n), 3], s: [new Float32Array(solid.s), 2] }, new Uint32Array(solid.f));
 
   let H: Target | undefined, G: Target[] = [], W = 0, Hh = 0;
   const st = { mx: 9, my: 9, rx: 0, ry: 0, tx: 0, ty: 0, foc: 3 };
@@ -85,7 +85,7 @@ const createFlow = (cv: HTMLCanvasElement | OffscreenCanvas, S: Scene): Figure |
       gl.uniform1f(u("T"), T); gl.uniform1f(u("A"), W / Hh); gl.uniform1f(u("Sc"), .0268 * view.k); gl.uniform1f(u("I"), 1);
       gl.uniform2f(u("O"), view.ox, view.oy); gl.uniform2f(u("M"), st.mx, st.my);
       gl.uniform2f(u("Rt"), st.rx + sw * S.rock, st.ry); gl.uniform2f(u("Rs"), st.rx, st.ry + .25);
-      gl.uniform3f(u("C"), S.C[0], S.C[1], S.C[2]); gl.uniform1f(u("Px"), Hh / 900 * 1.25 * view.k);
+      gl.uniform3f(u("C"), C[0], C[1], C[2]); gl.uniform1f(u("Px"), Hh / 900 * 1.25 * view.k);
       return u;
     };
     const L = (l: typeof l1) => { com(line); gl.bindVertexArray(l.v); gl.drawElements(gl.LINES, l.n, gl.UNSIGNED_INT, 0); };
@@ -93,9 +93,10 @@ const createFlow = (cv: HTMLCanvasElement | OffscreenCanvas, S: Scene): Figure |
     gl.bindFramebuffer(gl.FRAMEBUFFER, H.f); gl.viewport(0, 0, W, Hh);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     com(back); tri();
-    gl.enable(gl.DEPTH_TEST); com(skin); gl.bindVertexArray(sk); gl.drawElements(gl.TRIANGLES, S.solid.f.length, gl.UNSIGNED_INT, 0);
+    gl.enable(gl.DEPTH_TEST);
+    if (solid && sk) { com(skin); gl.bindVertexArray(sk); gl.drawElements(gl.TRIANGLES, solid.f.length, gl.UNSIGNED_INT, 0); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
-    L(l1); D(d1); L(l2); D(d2);
+    L(l1); D(d1); if (l2) L(l2); if (d2) D(d2);
     gl.depthMask(true);
     bloom(H, G, .22);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh);
@@ -124,4 +125,17 @@ export const createHand = (cv: HTMLCanvasElement | OffscreenCanvas) => {
   const N: number[][] = []; for (let i = 0; i < 90; i++) { const u = 1 - 2 * (i + .5) / 90, t = i * 2.39996, q = Math.sqrt(1 - u * u), r = i % 3 ? 4.3 : 2.6; N.push([C[0] + Math.cos(t) * q * r, C[1] + u * r, C[2] + Math.sin(t) * q * r]); }
   const inLines: Strand[] = web(N, 5, 3.1).map(([a, b]) => ({ p: [...N[a], ...N[b]], t0: 0, t1: 1, w: R() * 6.28, h: R(), m: 1, b: () => 2.2 })); const inDots: Dot[] = N.map((p, i) => ({ p, t: 0, w: R() * 6.28, h: .5 + R() * .5, m: 1, b: i % 5 ? 1.15 : 1.9 })); for (let i = 0; i < 500; i++) { const u = R() * 2 - 1, t = R() * 6.28, q = Math.sqrt(1 - u * u), r = (i < 260 ? 1.6 : 6.4) * Math.cbrt(R()); inDots.push({ p: [C[0] + Math.cos(t) * q * r, C[1] + u * r, C[2] + Math.sin(t) * q * r], t: 0, w: R() * 6.28, h: R(), m: 1, b: .8 }); }
   haze(R, dots, 800); return createFlow(cv, { lines, dots, inLines, inDots, solid: H, C, O: [.185, -.165], rock: .05, light: '-.06,.24', sway: 1, push: .13 });
+};
+
+/** The beam of light the service cards turn around. */
+export const createBeam = (cv: HTMLCanvasElement | OffscreenCanvas) => {
+  const R = rng(7), lines: Strand[] = [], dots: Dot[] = [];
+  for (let i = 0; i < 520; i++) {
+    const a = R() * 6.283, r = .12 + R() ** 2.6 * (i < 380 ? 1.5 : 6), w = R() * 6.28, tw = 1.2 + R() * 1.8, p: number[] = [];
+    for (let s = 0; s < 60; s++) { const t = s / 59, y = -23 + t * 46, q = a + t * tw * 3; p.push(Math.cos(q) * r * (1 + .5 * Math.sin(t * 9 + w)), y, Math.sin(q) * r); }
+    lines.push(strand(R, p, .25, .95, () => i < 380 ? .62 : .42));
+    for (let k = 0; k < 3; k++) { const q = (R() * 59 | 0) * 3; dots.push({ p: [p[q] + (R() - .5) * 2, p[q + 1], p[q + 2]], t: .5, w, h: R(), b: R() < .05 ? 1.6 : .8 }); }
+  }
+  haze(R, dots, 260);
+  return createFlow(cv, { lines, dots, O: [0, 0], rock: .3, light: '.0,.0', sway: .35, push: .1 });
 };

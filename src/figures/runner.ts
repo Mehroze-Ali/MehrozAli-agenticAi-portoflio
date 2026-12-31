@@ -1,8 +1,8 @@
 import type { Figure, View } from "./gl";
 import { createColumn } from "./column";
-import { createHand } from "./flow";
+import { createBeam, createHand } from "./flow";
 
-export type FigureKind = "hand" | "column";
+export type FigureKind = "hand" | "column" | "beam";
 export type FigureMessage =
   | { type: "size"; w: number; h: number; view?: View }
   | { type: "run"; on: boolean }
@@ -14,7 +14,7 @@ export type FigureEvent = "ready" | "fail";
 export function createRunner(cv: HTMLCanvasElement | OffscreenCanvas, kind: FigureKind, still: boolean, emit: (e: FigureEvent) => void) {
   let fig: Figure | null = null;
   try {
-    fig = kind === "hand" ? createHand(cv) : createColumn(cv);
+    fig = kind === "hand" ? createHand(cv) : kind === "beam" ? createBeam(cv) : createColumn(cv);
   } catch {
     fig = null;
   }

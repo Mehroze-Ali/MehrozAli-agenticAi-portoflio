@@ -5,7 +5,7 @@ import Experience from "@/components/Experience";
 import Hero from "@/components/Hero";
 import Nav from "@/components/Nav";
 import Neuris from "@/components/Neuris";
-import Skills from "@/components/Skills";
+import Services from "@/components/Services";
 import Work from "@/components/Work";
 
 export default function Home() {
@@ -18,7 +18,7 @@ export default function Home() {
         <Neuris />
         <Work />
         <Experience />
-        <Skills />
+        <Services />
         <Education />
         <Contact />
       </main>

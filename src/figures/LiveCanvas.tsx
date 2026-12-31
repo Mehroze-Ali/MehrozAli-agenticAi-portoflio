@@ -25,6 +25,9 @@ function handView(host: HTMLElement, w: number, h: number): View {
   return { k, ox: 0.185 * k, oy: -0.165 * k };
 }
 
+/** Position of the services beam: behind the cards, which sit right of the middle on wide screens. */
+const beamView = (w: number, h: number): View => ({ k: 1, ox: w > 1120 ? 50 / h : -0.12 * w / h, oy: 0 });
+
 export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const sendRef = useRef<((m: FigureMessage) => void) | null>(null);
@@ -46,7 +49,7 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
       const w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
       const dpr = Math.min(devicePixelRatio || 1, 2), k = dpr * Math.min(1, MAX_WIDTH / (w * dpr));
-      sendRef.current?.({ type: "size", w: w * k, h: h * k, view: kind === "hand" ? handView(el, w, h) : undefined });
+      sendRef.current?.({ type: "size", w: w * k, h: h * k, view: kind === "hand" ? handView(el, w, h) : kind === "beam" ? beamView(w, h) : undefined });
     };
     const run = () => sendRef.current?.({ type: "run", on: seen && !document.hidden });
     const addCanvas = () => {
@@ -99,6 +102,7 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
       const b = el.getBoundingClientRect();
       const x = ((e.clientX - b.left) / b.width) * 2 - 1, y = 1 - ((e.clientY - b.top) / b.height) * 2;
       if (Math.abs(y) > 1.1) return sendRef.current?.({ type: "pointer", mx: 9, my: y });
+      if (kind === "beam") return sendRef.current?.({ type: "pointer", mx: x, my: y });
       if (drag) tx = drag.tx + (e.clientX - drag.x) * 0.008;
       else if (e.pointerType !== "touch") tx = base + x * (kind === "column" ? 0.45 : 0.16);
       sendRef.current?.({ type: "pointer", mx: x, my: y, tx, ty: -y * 0.1 });

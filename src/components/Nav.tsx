@@ -6,7 +6,7 @@ import Dialog, { closeDialog } from "./Dialog";
 import { Logo } from "./Logo";
 import PrismButton from "./PrismButton";
 
-const ITEMS = [["Home", "home"], ["NEURIS", "neuris"], ["Work", "work"], ["Experience", "experience"], ["Skills", "skills"], ["Contact", "contact"]] as const;
+const ITEMS = [["Home", "home"], ["NEURIS", "neuris"], ["Work", "work"], ["Experience", "experience"], ["Services", "services"], ["Contact", "contact"]] as const;
 
 export default function Nav() {
   const [current, setCurrent] = useState<string>("home");
