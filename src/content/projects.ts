@@ -1,0 +1,68 @@
+export type Project = { id: string; name: string; description: string; stack: string[]; steps: string[]; kind: string };
+
+export const projects: Project[] = [
+  {
+    id: "shopify-store-agent",
+    name: "Shopify Store Agent",
+    description: "Store owners ask about stock, revenue and products in plain language and get the answer in chat.",
+    stack: ["n8n", "Gemini API", "Shopify API", "Neon"],
+    steps: ["Owner asks a question", "Gemini works out what is needed", "Shopify returns live data", "Answer is sent and remembered"],
+    kind: "Agent",
+  },
+  {
+    id: "whatsapp-booking-agent",
+    name: "WhatsApp Booking Agent",
+    description: "Turns everyday WhatsApp messages into calendar bookings, changes and cancellations.",
+    stack: ["n8n", "Gemini", "Google Calendar API"],
+    steps: ["Message arrives", "Gemini reads the request", "n8n checks the calendar", "Booking is made, moved or cancelled"],
+    kind: "Agent",
+  },
+  {
+    id: "support-voice-agent",
+    name: "Support Voice Agent",
+    description: "Answers first-line support by voice or text and passes the hard cases to a person.",
+    stack: ["n8n", "OpenAI", "ElevenLabs", "Webhooks"],
+    steps: ["Customer calls or writes", "OpenAI sorts the request", "ElevenLabs speaks the reply", "Complex cases reach a person"],
+    kind: "Voice agent",
+  },
+  {
+    id: "tickettriage-ai",
+    name: "TicketTriage AI",
+    description: "Reads customer emails and labels what they want and how they feel.",
+    stack: ["Next.js", "TypeScript", "Hugging Face", "Supabase"],
+    steps: ["Email comes in", "bart-large-mnli reads the intent", "A go_emotions model reads the tone", "Ticket is labelled"],
+    kind: "Language model",
+  },
+  {
+    id: "audiotracer-ai",
+    name: "AudioTracer AI",
+    description: "Search inside recordings by meaning, not by exact words.",
+    stack: ["Python", "Whisper ASR", "Vector Embeddings"],
+    steps: ["Speech is recorded", "Whisper writes it down", "Text becomes vectors", "Closest meaning is found"],
+    kind: "Speech search",
+  },
+  {
+    id: "urban-issues-classifier",
+    name: "Urban Issues Classifier",
+    description: "Final year project. A phone app that spots and classifies city problems on the device.",
+    stack: ["Flutter", "TensorFlow Lite", "MobileNetV2", "Firebase"],
+    steps: ["Point the camera", "Model runs on the phone", "Issue is found and classified", "Firebase is the backend"],
+    kind: "Vision, on device",
+  },
+  {
+    id: "enterprise-erp-system",
+    name: "Enterprise ERP System",
+    description: "A desktop system that runs inventory, finance and point of sale in one place.",
+    stack: ["Java", "JavaFX", "MariaDB"],
+    steps: ["Inventory module", "Finance module", "Point of sale module", "Analytics dashboards"],
+    kind: "Desktop system",
+  },
+  {
+    id: "venture-car-renting",
+    name: "Venture Car Renting",
+    description: "A car rental app for Android and iOS on a real-time backend.",
+    stack: ["Flutter", "Supabase"],
+    steps: ["One Flutter codebase", "Android and iOS", "Supabase backend", "Updates in real time"],
+    kind: "Mobile app",
+  },
+];
