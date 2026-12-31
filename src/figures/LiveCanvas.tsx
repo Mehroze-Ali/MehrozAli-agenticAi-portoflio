@@ -117,15 +117,19 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
       if (e.pointerType === "touch") sendRef.current?.({ type: "pointer", mx: 9, my: 9 });
     };
 
-    // begin after the first paint, once the browser is free and the figure is near the screen
+    // begin after the first paint, once the browser is free and the figure is on the screen (its still picture shows until then)
     let booted = false;
     const boot = () => {
       if (booted) return;
       booted = true;
-      if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 1500 });
-      else setTimeout(start, 200);
+      const idle = () => {
+        if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 1500 });
+        else setTimeout(start, 200);
+      };
+      if (document.readyState === "complete") idle();
+      else addEventListener("load", () => setTimeout(idle, 500), { once: true });
     };
-    const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); boot(); } }, { rootMargin: "600px" });
+    const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); boot(); } }, { rootMargin: kind === "hand" ? "0px" : "-60px" });
     const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); });
     const ro = new ResizeObserver(measure);
     near.observe(el);
