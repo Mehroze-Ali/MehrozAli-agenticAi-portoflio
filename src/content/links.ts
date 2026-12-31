@@ -1,6 +1,6 @@
 /* Every link on the site lives here. Leave one empty ("") and its button does not appear. */
 
-export const SITE_URL = "https://mehroz-agentic-ai.vercel.app";
+export const SITE_URL = "https://mehrose-ali.vercel.app";
 
 export const links = {
   email: "mehroseali003@gmail.com",
