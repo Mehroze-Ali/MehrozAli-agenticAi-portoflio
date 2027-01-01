@@ -155,7 +155,6 @@ export function startWheel(sec: HTMLElement) {
     c.last[name] = value;
     c.e.style.setProperty(name, value);
   };
-  const step = (v: number) => (phone ? Math.round(v * 12) / 12 : v);
   let seen = false, still = 0, before = "";
   const wake = () => { still = 0; if (seen && !raf) raf = requestAnimationFrame(frame); };
   const frame = () => {
@@ -187,16 +186,19 @@ export function startWheel(sec: HTMLElement) {
       const d = i - pos, a = Math.abs(d);
       put(c, "visibility", a < 3.2 ? "visible" : "hidden");
       if (a >= 3.2) return;
-      const near = Math.max(0, 1 - a * 1.6), soft = c.g > 40 ? 0.25 : 1;
+      // on phones the light and fading of all cards change together, twelve times from one card to the next: in between
+      // only positions change, which the graphics chip does alone
+      const b = phone ? Math.abs(i - Math.round(pos * 12) / 12) : a;
+      const near = Math.max(0, 1 - a * 1.6), lit = Math.max(0, 1 - b * 1.6), soft = c.g > 40 ? 0.25 : 1;
       c.x += (c.tx - c.x) * 0.1;
       const y = d * (small ? 200 : 226) + (a > 0.3 ? (clamp(d * 2, -1, 1) * (push - c.g)) / 2 : 0);
       const side = Math.sin(d * 1.25) * (small ? 14 : 46);
       put(c, "transform", `translate3d(${(-side).toFixed(2)}px,${y.toFixed(2)}px,${(-a * 130).toFixed(1)}px) rotateZ(${clamp(d * 7.5, -9, 9).toFixed(3)}deg) rotateX(${(-d * 9 - turned[0] * near * 9 * soft).toFixed(3)}deg) rotateY(${(turned[1] * near * 12 * soft).toFixed(3)}deg)`);
-      put(c, "opacity", Math.max(0, 1 - Math.max(0, a - 0.9) * 0.55 - (push > 40 && a > 0.5 ? 0.35 : 0)).toFixed(3));
-      put(c, "z-index", String(20 - Math.round(a * 4)));
+      put(c, "opacity", Math.max(0, 1 - Math.max(0, b - 0.9) * 0.55 - (push > 40 && b > 0.5 ? 0.35 : 0)).toFixed(3));
+      put(c, "z-index", String(20 - Math.round(b * 4)));
       put(c, "--g", `${c.g.toFixed(1)}px`);
-      put(c, "--on", step(near).toFixed(3));
-      put(c, "--lit", step(0.5 + near * 0.5).toFixed(3));
+      put(c, "--on", lit.toFixed(3));
+      put(c, "--lit", (0.5 + lit * 0.5).toFixed(3));
       put(c, "--sx", `${(22 + c.x * 56).toFixed(1)}%`);
       // while a card is open only its title closes it, so what is inside can be used
       const cover = c.g > 2 ? "height:126px;bottom:auto" : "";
