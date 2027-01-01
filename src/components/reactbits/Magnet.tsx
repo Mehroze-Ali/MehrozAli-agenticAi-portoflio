@@ -162,7 +162,8 @@ const Magnet = ({
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const inner = innerRef.current;
-    if (!wrapper || !inner) return undefined;
+    // nothing to pull without a mouse
+    if (!wrapper || !inner || !matchMedia("(hover: hover)").matches) return undefined;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const current: Motion = { x: 0, y: 0, tiltX: 0, tiltY: 0, scale: 1 };

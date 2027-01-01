@@ -14,26 +14,25 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const at = () => {
-      let cur = "home";
-      for (const [, id] of ITEMS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 300) cur = id;
-      }
-      if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) cur = "contact";
-      setCurrent(cur);
-    };
-    at();
-    addEventListener("scroll", at, { passive: true });
-    addEventListener("resize", at);
-    return () => { removeEventListener("scroll", at); removeEventListener("resize", at); };
+    // the section that crosses a line a third of the way down is the current one, and Contact once its end is on the screen
+    let line = "home", end = false;
+    const show = () => setCurrent(end ? "contact" : line);
+    const mid = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) line = e.target.id === "education" ? "services" : e.target.id;
+      show();
+    }, { rootMargin: "-33% 0px -66.9% 0px" });
+    document.querySelectorAll("main > section").forEach(s => mid.observe(s));
+    const foot = new IntersectionObserver(es => { end = es[es.length - 1].isIntersecting; show(); });
+    const last = document.querySelector("#contact > .page-end");
+    if (last) foot.observe(last);
+    return () => { mid.disconnect(); foot.disconnect(); };
   }, []);
 
   const touch = links.booking ? { href: links.booking, external: true } : { href: "#contact" };
 
   return (
     <header className="pointer-events-none fixed top-0 right-[var(--bar,0px)] left-0 z-10 h-[84px] max-lg:pt-[env(safe-area-inset-top)] lg:h-[108px]">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(6,18,17,.82),rgba(6,18,17,.5)_60%,rgba(6,18,17,0))] lg:bg-[linear-gradient(rgba(5,9,9,.9),rgba(5,9,9,.72)_60%,rgba(5,9,9,0))] [mask-image:linear-gradient(#000_62%,#0000)] backdrop-blur-[14px]" />
+      <div className="absolute inset-0 max-lg:bg-[linear-gradient(rgba(6,18,17,.82),rgba(6,18,17,.5)_60%,rgba(6,18,17,.13)_81%,rgba(6,18,17,0))] lg:bg-[linear-gradient(rgba(5,9,9,.9),rgba(5,9,9,.72)_60%,rgba(5,9,9,0))] lg:[mask-image:linear-gradient(#000_62%,#0000)] lg:backdrop-blur-[14px]" />
       <div className="relative mx-auto flex max-w-[1440px] items-start justify-between px-[clamp(16px,4.3vw,62px)] *:pointer-events-auto">
         <a href="#home" aria-label="Mehrose, back to the top" className="mt-3 flex h-11 items-center lg:mt-[25px]"><Logo className="origin-left max-lg:scale-[.82]" /></a>
         <nav aria-label="Main" className="mt-[26px] flex gap-[clamp(18px,2.806vw,40.4px)] max-lg:hidden xl:-translate-x-[11px]">

@@ -30,7 +30,7 @@ export default function NeurisPhone() {
 
   const go = (n: number) => {
     const el = root.current;
-    if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY + ((el.offsetHeight - innerHeight) * n) / 4, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.offsetHeight * (2.8 / 3.8) * n) / 4, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   return (

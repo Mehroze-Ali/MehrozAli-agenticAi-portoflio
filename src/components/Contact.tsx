@@ -30,6 +30,7 @@ export default function Contact() {
           <Logo className="shrink-0 max-sm:hidden" />
         </footer>
       </div>
+      <i className="page-end absolute inset-x-0 bottom-[39px] h-px" />
     </section>
   );
 }

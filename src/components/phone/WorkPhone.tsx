@@ -22,9 +22,12 @@ export default function WorkPhone() {
   useEffect(() => {
     const el = row.current;
     if (!el) return;
+    // a card counts as chosen when it covers the middle of its resting place
+    const cards = [...el.children], io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setAt(cards.indexOf(e.target)); }), { root: el, threshold: 0.6 });
+    if (el.clientWidth < 700) cards.forEach(c => io.observe(c));
     const read = () => setAt(Math.round(el.scrollLeft / pitch(el)));
-    el.addEventListener("scroll", read, { passive: true });
-    return () => el.removeEventListener("scroll", read);
+    if (el.clientWidth >= 700) el.addEventListener("scrollend", read);
+    return () => { io.disconnect(); el.removeEventListener("scrollend", read); };
   }, []);
 
   const go = (k: number) => {
