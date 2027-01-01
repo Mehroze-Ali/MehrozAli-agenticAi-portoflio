@@ -26,9 +26,14 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#070b0b", colorScheme: "dark", viewportFit: "cover" };
 
+/* Weak phones and data saving get still pictures and no endless motion. Only what the browser reports counts:
+   Safari says nothing about memory, so an iPhone is never treated as weak. */
+const WEAK = `try{var n=navigator,m=n.deviceMemory;if(innerWidth<1024&&((n.connection&&n.connection.saveData)||(m&&(m<=4||n.hardwareConcurrency<=4))))document.documentElement.dataset.weak=""}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={albert.variable}>
+    <html lang="en" className={albert.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: WEAK }} /></head>
       <body>
         <noscript><style>{".up,.words>span{opacity:1!important}"}</style></noscript>
         {children}
