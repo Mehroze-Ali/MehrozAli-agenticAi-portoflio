@@ -5,7 +5,15 @@ import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 /* Things that rise into place once, when they come on screen. One observer serves the whole page and the movement is
    plain CSS (.up in globals.css), so nothing runs while the page scrolls and hidden copies never start. */
 let io: IntersectionObserver | null = null;
-const watch = (el: Element) => {
+const watch = (el: HTMLElement): (() => void) => {
+  // the copy for the other screen width waits until the window grows or shrinks to it
+  if (!el.offsetParent && getComputedStyle(el).position !== "fixed") {
+    const m = matchMedia("(width >= 1024px)");
+    let off: (() => void) | undefined;
+    const again = () => { off = watch(el); };
+    m.addEventListener("change", again, { once: true });
+    return () => { m.removeEventListener("change", again); off?.(); };
+  }
   io ??= new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.setAttribute("data-in", "");
