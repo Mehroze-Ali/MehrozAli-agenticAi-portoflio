@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import LiveCanvas from "@/figures/LiveCanvas";
+import Loop from "./phone/Loop";
 import PrismButton from "./PrismButton";
 import SplitText from "./reactbits/SplitText";
 
@@ -40,8 +41,7 @@ export default function Hero() {
         </div>
 
         <div data-figure-slot aria-hidden="true" className="slot -order-1 -mx-[clamp(20px,4.861vw,70px)] mb-1 min-h-0 flex-1 lg:hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element -- still picture behind the canvas, already sized */}
-          <img src="/hand.webp" alt="" width={2000} height={900} decoding="async" />
+          <Loop name="hand" />
         </div>
 
         <ul className="top-[262px] right-[clamp(20px,2.78vw,40px)] flex max-lg:mt-5 max-lg:grid max-lg:grid-cols-[1fr_1.35fr_1.55fr] max-lg:border-t max-lg:border-line/30 lg:absolute lg:w-[220px] lg:flex-col">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { View } from "./gl";
 import type { FigureEvent, FigureKind, FigureMessage } from "./runner";
 
@@ -31,11 +31,16 @@ function handView(host: HTMLElement, w: number, h: number): View {
 /** Position of the services beam: behind the cards, which sit right of the middle on wide screens. */
 const beamView = (w: number, h: number): View => ({ k: 1, ox: w > 1120 ? 50 / h : -0.12 * w / h, oy: 0 });
 
+const WIDE = "(width >= 1024px)";
+const watchWidth = (f: () => void) => { const m = matchMedia(WIDE); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
+
+/** Draws only from 1024px up. Phones and tablets play a recorded loop instead (phone/Loop.tsx). */
 export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const sendRef = useRef<((m: FigureMessage) => void) | null>(null);
   const focusRef = useRef(focus);
   const viewRef = useRef(view);
+  const wide = useSyncExternalStore(watchWidth, () => matchMedia(WIDE).matches, () => false);
 
   useEffect(() => {
     focusRef.current = focus;
@@ -49,7 +54,7 @@ export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Pr
 
   useEffect(() => {
     const el = host.current;
-    if (!el) return;
+    if (!el || !wide) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches, phone = innerWidth < 1024;
     let gone = false, worker: Worker | null = null, canvas: HTMLCanvasElement | null = null;
     let seen = false, base = 0, tx = 0, drag: { x: number; tx: number } | null = null;
@@ -173,7 +178,7 @@ export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Pr
       worker?.terminate();
       canvas?.remove();
     };
-  }, [kind]);
+  }, [kind, wide]);
 
   return <div ref={host} aria-hidden="true" className={`${className} ${kind === "column" ? "cursor-grab touch-pan-y" : ""}`} />;
 }

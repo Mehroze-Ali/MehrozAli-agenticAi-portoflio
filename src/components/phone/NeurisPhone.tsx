@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { links } from "@/content/links";
 import type { View } from "@/figures/gl";
-import LiveCanvas from "@/figures/LiveCanvas";
 import PrismButton from "../PrismButton";
+import Loop from "./Loop";
 
 const SIGNALS = [
   ["Answers", "Standard questionnaires such as WHO-5 and PHQ-9."],
@@ -19,7 +19,7 @@ const EDGES = [0, 0.85, 1.55, 2.25, 2.95, 3.8];
 export default function NeurisPhone() {
   const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
-  const signal = step >= 1 && step <= 3;
+  const signal = step >= 1 && step <= 3, v = VIEWS[step];
 
   useEffect(() => {
     const marks = [...(root.current?.querySelectorAll<HTMLElement>("[data-step]") ?? [])];
@@ -37,9 +37,8 @@ export default function NeurisPhone() {
     <div ref={root} className="relative h-[380svh] lg:hidden">
       {EDGES.slice(1).map((end, n) => <i key={end} data-step={n} className="absolute inset-x-0 -z-10" style={{ top: `${EDGES[n] * 100}svh`, height: `${(end - EDGES[n]) * 100}svh` }} />)}
       <div className="neuris sticky top-0 h-svh overflow-clip">
-        {/* eslint-disable-next-line @next/next/no-img-element -- still picture behind the canvas, already sized */}
-        <img src="/column-phone.webp" alt="" loading="lazy" decoding="async" className="scene pointer-events-none absolute top-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2" />
-        <LiveCanvas kind="column" focus={signal ? step - 1 : 3} view={VIEWS[step]} className="scene absolute inset-0" />
+        <Loop name="column" style={{ transform: `translate(calc(-50% + ${v.ox * 100}%), ${-v.oy * 100}%) scale(${v.k / 0.92})` }} />
+        <i className="dim" data-on={signal} />
         <i className="veil" />
         <span aria-hidden="true" className={`lead ${signal ? "on" : ""}`}><i /></span>
 

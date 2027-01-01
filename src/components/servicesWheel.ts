@@ -32,12 +32,14 @@ export function startWheel(sec: HTMLElement) {
   const ring = one(".ring"), hint = one(".hint"), found = one(".found"), input = one<HTMLInputElement>(".find input");
   const index = all<HTMLButtonElement>(".index button"), [up, dn] = all<HTMLButtonElement>(".turners button");
   // g: pixels open, x and tx: where the glow sits and where it is going
-  const cards = all(".card").map(e => ({ e, cover: one<HTMLButtonElement>(".cover", e), inside: one(".inside", e), pad: one(".pad", e), g: 0, x: 0.5, tx: 0.5 }));
+  const cards = all(".card").map(e => ({ e, cover: one<HTMLButtonElement>(".cover", e), inside: one(".inside", e), pad: one(".pad", e), last: {} as Record<string, string>, g: 0, x: 0.5, tx: 0.5 }));
   const off = new AbortController(), on = { signal: off.signal };
   let at = 0, open = -1, goal = -1, pos = 0, pending = false, tilt = [0, 0], raf = 0, wait = 0;
   const turned = [0, 0];
 
-  const room = () => sec.offsetHeight - innerHeight;
+  // the stage is as tall as the smallest screen, so the hiding address bar of a phone does not move the wheel
+  const stage = one(".stage"), phone = innerWidth < 1024;
+  const room = () => sec.offsetHeight - stage.offsetHeight;
   const raw = () => clamp(-sec.getBoundingClientRect().top / room(), 0, 1) * (N - 1);
 
   const shut = () => {
@@ -57,6 +59,7 @@ export function startWheel(sec: HTMLElement) {
     c.inside.inert = false;
     c.cover.setAttribute("aria-expanded", "true");
     hint.textContent = OPENED;
+    wake();
   };
   const turn = (to: number, andOpen = false) => {
     const i = clamp(to, 0, N - 1);
@@ -107,6 +110,7 @@ export function startWheel(sec: HTMLElement) {
     c.e.addEventListener("pointermove", e => {
       const b = c.e.getBoundingClientRect();
       c.tx = (e.clientX - b.left) / b.width;
+      if (e.pointerType === "touch") return;
       if (i === at) tilt = [(e.clientY - b.top) / b.height - 0.5, c.tx - 0.5];
     }, on);
     c.e.addEventListener("pointerleave", () => { c.tx = 0.5; tilt = [0, 0]; }, on);
@@ -144,8 +148,17 @@ export function startWheel(sec: HTMLElement) {
     }, 260);
   }, on);
 
+  // write a style only when it really changed: every write makes the browser work
+  const put = (c: (typeof cards)[number], name: string, value: string) => {
+    if (c.last[name] === value) return;
+    c.last[name] = value;
+    c.e.style.setProperty(name, value);
+  };
+  const step = (v: number) => (phone ? Math.round(v * 12) / 12 : v);
+  let seen = false, still = 0, before = "";
+  const wake = () => { still = 0; if (seen && !raf) raf = requestAnimationFrame(frame); };
   const frame = () => {
-    raf = requestAnimationFrame(frame);
+    raf = 0;
     const r = raw(), n = Math.round(r), wide = innerWidth > 1120, small = innerWidth <= 620;
     // each card holds for a moment before the next one comes round
     pos += (n + (r - n) * 0.22 - pos) * (calm ? 1 : 0.13);
@@ -170,29 +183,36 @@ export function startWheel(sec: HTMLElement) {
       push += c.g;
     });
     cards.forEach((c, i) => {
-      const d = i - pos, a = Math.abs(d), css = c.e.style;
-      css.visibility = a < 3.2 ? "visible" : "hidden";
+      const d = i - pos, a = Math.abs(d);
+      put(c, "visibility", a < 3.2 ? "visible" : "hidden");
       if (a >= 3.2) return;
       const near = Math.max(0, 1 - a * 1.6), soft = c.g > 40 ? 0.25 : 1;
       c.x += (c.tx - c.x) * 0.1;
       const y = d * (small ? 200 : 226) + (a > 0.3 ? (clamp(d * 2, -1, 1) * (push - c.g)) / 2 : 0);
       const side = Math.sin(d * 1.25) * (small ? 14 : 46);
-      css.transform = `translate3d(${-side}px,${y}px,${-a * 130}px) rotateZ(${clamp(d * 7.5, -9, 9)}deg) rotateX(${-d * 9 - turned[0] * near * 9 * soft}deg) rotateY(${turned[1] * near * 12 * soft}deg)`;
-      css.opacity = String(Math.max(0, 1 - Math.max(0, a - 0.9) * 0.55 - (push > 40 && a > 0.5 ? 0.35 : 0)));
-      css.zIndex = String(20 - Math.round(a * 4));
-      css.setProperty("--g", `${c.g}px`);
-      css.setProperty("--on", String(near));
-      css.setProperty("--lit", String(0.5 + near * 0.5));
-      css.setProperty("--sx", `${22 + c.x * 56}%`);
+      put(c, "transform", `translate3d(${(-side).toFixed(2)}px,${y.toFixed(2)}px,${(-a * 130).toFixed(1)}px) rotateZ(${clamp(d * 7.5, -9, 9).toFixed(3)}deg) rotateX(${(-d * 9 - turned[0] * near * 9 * soft).toFixed(3)}deg) rotateY(${(turned[1] * near * 12 * soft).toFixed(3)}deg)`);
+      put(c, "opacity", Math.max(0, 1 - Math.max(0, a - 0.9) * 0.55 - (push > 40 && a > 0.5 ? 0.35 : 0)).toFixed(3));
+      put(c, "z-index", String(20 - Math.round(a * 4)));
+      put(c, "--g", `${c.g.toFixed(1)}px`);
+      put(c, "--on", step(near).toFixed(3));
+      put(c, "--lit", step(0.5 + near * 0.5).toFixed(3));
+      put(c, "--sx", `${(22 + c.x * 56).toFixed(1)}%`);
       // while a card is open only its title closes it, so what is inside can be used
-      c.cover.style.cssText = c.g > 2 ? "height:126px;bottom:auto" : "";
+      const cover = c.g > 2 ? "height:126px;bottom:auto" : "";
+      if (c.last.cover !== cover) c.cover.style.cssText = c.last.cover = cover;
     });
+    // once nothing has moved for a while the loop rests until the next scroll, touch or click
+    const now = cards.map(c => `${c.last.transform}${c.last["--g"]}${c.last["--sx"]}`).join();
+    still = now === before ? still + 1 : 0;
+    before = now;
+    if (seen && still < 20) raf = requestAnimationFrame(frame);
   };
   // draw only while the section is on screen
   const io = new IntersectionObserver(es => {
-    cancelAnimationFrame(raf);
-    if (es[es.length - 1].isIntersecting) raf = requestAnimationFrame(frame);
+    seen = es[es.length - 1].isIntersecting;
+    wake();
   });
+  for (const e of ["scroll", "resize", "pointermove", "click", "keydown"]) addEventListener(e, wake, { ...on, passive: true });
   io.observe(sec);
   mark();
   hint.textContent = CLOSED;

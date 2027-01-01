@@ -16,13 +16,13 @@ export default function Backdrop() {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) el.dataset.at = e.target.id; }), { rootMargin: "-50% 0px -50% 0px" });
-    document.querySelectorAll("main > section").forEach(s => io.observe(s));
-    return () => io.disconnect();
+    // animations outside the screen stand still (see [data-away] in globals.css)
+    const near = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-away", !e.isIntersecting)), { rootMargin: "80px" });
+    document.querySelectorAll("main > section").forEach(s => { io.observe(s); near.observe(s); });
+    return () => { io.disconnect(); near.disconnect(); };
   }, []);
   return (
     <div ref={ref} data-at="home" aria-hidden="true" className="air">
-      <i className="glow one" />
-      <i className="glow two" />
       <div className="circles"><Target r={300} /></div>
       <div className="dust">{dust(3, 22)}</div>
       <div className="dust near">{dust(40, 7)}</div>

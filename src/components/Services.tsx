@@ -5,6 +5,7 @@ import { links } from "@/content/links";
 import { projects } from "@/content/projects";
 import { services } from "@/content/services";
 import LiveCanvas from "@/figures/LiveCanvas";
+import Loop from "./phone/Loop";
 import PrismButton from "./PrismButton";
 import ProjectPanel from "./ProjectPanel";
 import { Heading } from "./Rise";
@@ -22,6 +23,7 @@ export default function Services() {
     <section ref={root} id="services" aria-label="Services" className="services">
       <div className="stage">
         <LiveCanvas kind="beam" className="beam" />
+        <Loop name="beam" className="lg:hidden" />
         <div className="grab" />
         <div className="side">
           <Heading text={"What I can\nbuild for you"} />
