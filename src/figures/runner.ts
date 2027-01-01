@@ -24,7 +24,7 @@ export function createRunner(cv: HTMLCanvasElement | OffscreenCanvas, kind: Figu
     return null;
   }
   const f = fig;
-  let on = false, raf = 0, box = { w: 0, h: 0 }, quality = 1, clock = 1, last = 0, slow = 0, count = 0, ready = false, lost = false, goal: View | null = null;
+  let on = false, raf = 0, box = { w: 0, h: 0 }, quality = 1, clock = 1, last = 0, slow = 0, count = 0, fits = 0, changed = 0, ready = false, lost = false, goal: View | null = null;
 
   const fit = () => f.size(Math.max(2, Math.round(box.w * quality)), Math.max(2, Math.round(box.h * quality)));
   const paint = () => {
@@ -49,12 +49,19 @@ export function createRunner(cv: HTMLCanvasElement | OffscreenCanvas, kind: Figu
     if (dt > 0 && dt < 1000) {
       clock += dt / 1000;
       slow += dt;
-      if (++count === 24) {
-        if (slow / count > 20 && quality > 0.45) {
-          quality *= 0.8;
+      if (++count === 48) {
+        const mean = slow / count;
+        slow = count = 0;
+        // a steady 30 or 60 frames is how fast the screen runs, not slow drawing. Changing the size rebuilds the
+        // buffers, so that happens at most once in four seconds, and a step up is tried only a few times
+        const step = mean > 38 || (mean > 20 && mean < 31) ? 0.8 : mean < 18 && quality < 1 && fits < 4 ? 1.25 : 1;
+        const next = Math.min(1, Math.max(0.5, quality * step));
+        if (next !== quality && now - changed > 4000) {
+          if (next > quality) fits++;
+          quality = next;
+          changed = now;
           fit();
         }
-        slow = count = 0;
       }
     }
     glide(Math.min(dt, 60));

@@ -55,14 +55,14 @@ export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Pr
   useEffect(() => {
     const el = host.current;
     if (!el || !wide) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, phone = innerWidth < 1024;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let gone = false, worker: Worker | null = null, canvas: HTMLCanvasElement | null = null;
     let seen = false, base = 0, tx = 0, drag: { x: number; tx: number } | null = null;
 
     const measure = () => {
       const w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2), k = dpr * Math.min(1, MAX_WIDTH / (w * dpr));
+      const dpr = Math.min(devicePixelRatio || 1, 2), k = dpr * Math.min(1, MAX_WIDTH / (w * dpr));
       sendRef.current?.({ type: "size", w: w * k, h: h * k, view: kind === "hand" ? handView(el, w, h) : kind === "beam" ? beamView(w, h) : viewRef.current });
     };
     const run = () => sendRef.current?.({ type: "run", on: seen && !document.hidden });
@@ -81,7 +81,7 @@ export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Pr
     const onPage = async () => {
       const { createRunner } = await import("./runner");
       if (gone) return;
-      sendRef.current = createRunner(addCanvas(), kind, still, phone, onEvent(true));
+      sendRef.current = createRunner(addCanvas(), kind, still, false, onEvent(true));
       begin();
     };
     // the still picture stays visible until the first frame, and comes back if drawing fails
@@ -106,7 +106,7 @@ export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Pr
       w.onmessage = (e: MessageEvent<FigureEvent>) => handle(e.data);
       w.onerror = () => handle("fail");
       const off = addCanvas().transferControlToOffscreen();
-      w.postMessage({ type: "start", canvas: off, kind, still, lite: phone }, [off]);
+      w.postMessage({ type: "start", canvas: off, kind, still, lite: false }, [off]);
       sendRef.current = m => w.postMessage(m);
       begin();
     };
@@ -148,7 +148,7 @@ export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Pr
       else addEventListener("load", () => setTimeout(idle, 500), { once: true });
     };
     const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); boot(); } }, { rootMargin: kind === "hand" ? "0px" : "-60px" });
-    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); }, { rootMargin: phone ? "-8% 0px" : "0px" });
+    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); }, { rootMargin: "0px" });
     const ro = new ResizeObserver(measure);
     near.observe(el);
     io.observe(el);
