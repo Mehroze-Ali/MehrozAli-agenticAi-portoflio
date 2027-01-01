@@ -78,16 +78,6 @@
   .project { position: relative; display: flex; flex-direction: column; flex: none; width: var(--w); height: clamp(480px, 66svh, 570px); padding: 0 22px 22px; overflow: hidden; border-radius: 26px; scroll-snap-align: start; scroll-snap-stop: always; }
   .project .glass { position: relative; margin: auto -4px; width: calc(100% + 8px); height: 196px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 20px; background: linear-gradient(#0d2422d9, #07100fe8); }
   .project:not([data-on=true]) :is(.spin, .fire) { animation-play-state: paused; }
-  @supports (animation-timeline: view(inline)) {
-    @media (prefers-reduced-motion: no-preference) and (width < 700px) {
-      .project { animation: pass linear both; animation-timeline: view(inline); }
-      @keyframes pass {
-        from { transform: perspective(900px) rotateY(-26deg) scale(.88); opacity: .45; }
-        50% { transform: none; opacity: 1; }
-        to { transform: perspective(900px) rotateY(26deg) scale(.88); opacity: .45; }
-      }
-    }
-  }
   .jump { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; font-size: 14.5px; line-height: 1.25; color: var(--color-body); border-top: 1px solid #a8ece026; transition: color .3s; }
   .jump i { width: 7px; height: 7px; flex: none; background: #3aa598; }
   .jump[aria-current] { color: #fff; }
