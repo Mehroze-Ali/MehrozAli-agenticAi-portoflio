@@ -23,8 +23,8 @@ export default function Backdrop() {
     if (skips) void document.fonts.ready.then(settle);
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) el.dataset.at = e.target.id; }), { rootMargin: "-50% 0px -50% 0px" });
     // animations outside the screen stand still (see [data-away] in globals.css)
-    const near = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-away", !e.isIntersecting)), { rootMargin: "80px" });
-    sections.forEach(s => { if (phone) io.observe(s); if (!skips) near.observe(s); });
+    const near = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-away", !e.isIntersecting)), { rootMargin: "0px" });
+    sections.forEach(s => { if (phone) io.observe(s); near.observe(s); });
     return () => { clearTimeout(timer); io.disconnect(); near.disconnect(); };
   }, []);
   return (
