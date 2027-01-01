@@ -39,6 +39,8 @@ export function startWheel(sec: HTMLElement) {
 
   // the stage is as tall as the smallest screen, so the hiding address bar of a phone does not move the wheel
   const stage = one(".stage"), phone = innerWidth < 1024;
+  let tall = stage.offsetHeight, ringTop = ring.offsetTop;
+  new ResizeObserver(() => { tall = stage.offsetHeight; ringTop = ring.offsetTop; }).observe(stage);
   const room = () => sec.offsetHeight - stage.offsetHeight;
   const raw = () => clamp(-sec.getBoundingClientRect().top / room(), 0, 1) * (N - 1);
 
@@ -182,16 +184,19 @@ export function startWheel(sec: HTMLElement) {
       if (Math.abs(full - c.g) < 0.3) c.g = full;
       push += c.g;
     });
+    const above = (tall <= 720 ? 150 : 190) - ringTop, below = tall - ringTop;
     cards.forEach((c, i) => {
       const d = i - pos, a = Math.abs(d);
-      put(c, "visibility", a < 3.2 ? "visible" : "hidden");
-      if (a >= 3.2) return;
+      const y = d * (small ? 200 : 226) + (a > 0.3 ? (clamp(d * 2, -1, 1) * (push - c.g)) / 2 : 0);
+      // on phones a card that is under the heading or below the screen is not drawn at all
+      const half = 140 + c.g / 2, out = phone && i !== at && (y - half > below || y + half < above);
+      put(c, "visibility", a < 3.2 && !out ? "visible" : "hidden");
+      if (a >= 3.2 || out) return;
       // on phones the light and fading of all cards change together, twelve times from one card to the next: in between
       // only positions change, which the graphics chip does alone
       const b = phone ? Math.abs(i - Math.round(pos * 12) / 12) : a;
       const near = Math.max(0, 1 - a * 1.6), lit = Math.max(0, 1 - b * 1.6), soft = c.g > 40 ? 0.25 : 1;
       c.x += (c.tx - c.x) * 0.1;
-      const y = d * (small ? 200 : 226) + (a > 0.3 ? (clamp(d * 2, -1, 1) * (push - c.g)) / 2 : 0);
       const side = Math.sin(d * 1.25) * (small ? 14 : 46);
       put(c, "transform", `translate3d(${(-side).toFixed(2)}px,${y.toFixed(2)}px,${(-a * 130).toFixed(1)}px) rotateZ(${clamp(d * 7.5, -9, 9).toFixed(3)}deg) rotateX(${(-d * 9 - turned[0] * near * 9 * soft).toFixed(3)}deg) rotateY(${(turned[1] * near * 12 * soft).toFixed(3)}deg)`);
       put(c, "opacity", Math.max(0, 1 - Math.max(0, b - 0.9) * 0.55 - (push > 40 && b > 0.5 ? 0.35 : 0)).toFixed(3));
