@@ -38,6 +38,11 @@
   .loop video::-webkit-media-controls-start-playback-button { display: none !important; }
   .services .loop { position: absolute; inset: 0; z-index: -1; }
   .services .beam { display: none; }
+  /* the beam melts into the sections above and below with plain gradients, as a mask over a playing video is slow */
+  .services .loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0c211f00 80%, #0c211f); }
+  #experience::after, #education::before { content: ""; position: absolute; left: 0; right: 0; height: 90px; z-index: -1; pointer-events: none; }
+  #experience::after { bottom: 0; background: linear-gradient(#0c211f00, #0c211f); }
+  #education::before { top: 0; background: linear-gradient(#0c211f, #0c211f00); }
 
   html[data-weak] :is(.spin, .fire, .float, .wheel, .mark) { animation: none !important; }
 
@@ -107,7 +112,7 @@
   .textlink { min-height: 44px; padding-inline: 4px; font-size: 15.5px; color: #fff; text-decoration: underline; text-decoration-color: #8fe3d599; text-underline-offset: 6px; }
 
   /* Services: the band that hides the passing cards takes the colour of the room, not black */
-  #services .stage::before { background: linear-gradient(#0c211f00, #0c211f 64px 74%, #0c211f00); }
+  #services .stage::before { background: linear-gradient(#0c211f 74%, #0c211f00); }
   #services .half::before, #services .half::after { transition: none; }
   #services .card:not(.is-open) .items li { transition: none; }
   #services .find input { background: #0d201ef5; }
