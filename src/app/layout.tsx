@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: "/", siteName: "Mehrose Ali", title, description },
   twitter: { card: "summary_large_image", title, description },
 };
-export const viewport: Viewport = { themeColor: "#070b0b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#070b0b", colorScheme: "dark", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

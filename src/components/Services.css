@@ -3,7 +3,7 @@
    --g is how far a card is open, --on how close it is to the front, --lit its glow, --sx where the glow sits.
    The ring of cards is not called .wheel because globals.css already has a .wheel that fades in and out. */
 .services { position: relative; height: 520vh; font-size: 17px;
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 600px; overflow: clip; isolation: isolate; }
   .beam { position: absolute; inset: 0; z-index: -1; mask: linear-gradient(#0000, #000 16% 84%, #0000); }
   button { text-align: left; }
   .side { position: absolute; left: max(24px, calc(50vw - 650px)); top: 100px; bottom: 0; width: 360px; display: flex; flex-direction: column; justify-content: center; gap: 22px; z-index: 3; }

@@ -1,7 +1,9 @@
 import { services } from "@/content/services";
 
-const CLOSED = "Scroll or drag to turn. Click the front card to open it.";
-const OPENED = "Click the title to close it.";
+const HINTS = {
+  mouse: ["Scroll or drag to turn. Click the front card to open it.", "Click the title to close it."],
+  touch: ["Scroll to turn. Tap the front card.", "Tap the title to close it."],
+};
 const SKIP = new Set(["a", "an", "the", "i", "my", "me", "for", "to", "need", "want", "and", "with", "of", "in", "on", "build", "make"]);
 const words = (s: string): string[] => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -25,6 +27,7 @@ function match(typed: string[]) {
 export function startWheel(sec: HTMLElement) {
   const one = <T extends HTMLElement>(q: string, from: HTMLElement = sec) => from.querySelector<T>(q)!;
   const all = <T extends HTMLElement>(q: string) => [...sec.querySelectorAll<T>(q)];
+  const [CLOSED, OPENED] = matchMedia("(hover: none)").matches ? HINTS.touch : HINTS.mouse;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, N = services.length;
   const ring = one(".ring"), hint = one(".hint"), found = one(".found"), input = one<HTMLInputElement>(".find input");
   const index = all<HTMLButtonElement>(".index button"), [up, dn] = all<HTMLButtonElement>(".turners button");
@@ -192,6 +195,7 @@ export function startWheel(sec: HTMLElement) {
   });
   io.observe(sec);
   mark();
+  hint.textContent = CLOSED;
 
   return () => {
     off.abort();

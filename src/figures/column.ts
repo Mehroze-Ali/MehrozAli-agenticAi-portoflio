@@ -4,11 +4,12 @@ import { type Figure, type Target, type View, createGL, rng } from "./gl";
 
 const LOOP = 12;
 
-export const createColumn = (cv: HTMLCanvasElement | OffscreenCanvas): Figure | null => {
+/** lite draws a lighter mesh, for phones. */
+export const createColumn = (cv: HTMLCanvasElement | OffscreenCanvas, lite = false): Figure | null => {
   const K = createGL(cv);
   if (!K) return null;
   const { gl, prog, mesh, target, fsq, tri, bind, bloom } = K, R = rng(23);
-  const U = 300, V = 420, pts = new Float32Array((U + 1) * V * 2), li: number[] = []; let k = 0;
+  const U = lite ? 204 : 300, V = lite ? 300 : 420, pts = new Float32Array((U + 1) * V * 2), li: number[] = []; let k = 0;
   for (let j = 0; j < V; j++) for (let i = 0; i <= U; i++) { pts[k++] = i / U; pts[k++] = j / (V - 1); if (i < U && j % 2 === 0) li.push(j * (U + 1) + i, j * (U + 1) + i + 1); if (j < V - 1 && i % 6 === 0) li.push(j * (U + 1) + i, (j + 1) * (U + 1) + i); }
   const M = 9000, core = new Float32Array(M * 4), ca = new Float32Array(M * 2); for (let i = 0; i < M; i++) { const h = R(), c = [.80, .47, .17][i % 3]; const y = i % 5 === 4 ? h : Math.min(1, Math.max(0, c + (R() + R() + R() - 1.5) * .13)); core.set([R(), y, Math.sqrt(R()), R()], i * 4); ca.set([R(), i % 3], i * 2); }
   // loose network at the foot

@@ -8,6 +8,8 @@ type Props = {
   kind: FigureKind;
   /** NEURIS column only: 0 Answers, 1 Voice, 2 Face, 3 all */
   focus?: number;
+  /** where the camera should be; it glides there when this changes */
+  view?: View;
   className?: string;
 };
 
@@ -18,8 +20,9 @@ function handView(host: HTMLElement, w: number, h: number): View {
   const slot = host.parentElement?.querySelector<HTMLElement>("[data-figure-slot]");
   if (slot && slot.offsetHeight) {
     const a = host.getBoundingClientRect(), b = slot.getBoundingClientRect();
-    const k = Math.min(b.width / 0.62, b.height / 0.64) / h;
-    return { k, ox: (b.left + b.width / 2 - a.left - w / 2) / h + 0.085 * k, oy: (h / 2 - (b.top + b.height / 2 - a.top)) / h - 0.22 * k };
+    // hand and network, whole; the light behind the wrist runs off the right edge. Hero.tsx places the still picture the same way
+    const k = Math.min(b.width / 0.525, b.height / 0.64) / h;
+    return { k, ox: (b.left + b.width / 2 - a.left - w / 2) / h + 0.1225 * k, oy: (h / 2 - (b.top + b.height / 2 - a.top)) / h - 0.22 * k };
   }
   const k = Math.min(1, w / h / 1.6);
   return { k, ox: 0.185 * k, oy: -0.165 * k };
@@ -28,10 +31,11 @@ function handView(host: HTMLElement, w: number, h: number): View {
 /** Position of the services beam: behind the cards, which sit right of the middle on wide screens. */
 const beamView = (w: number, h: number): View => ({ k: 1, ox: w > 1120 ? 50 / h : -0.12 * w / h, oy: 0 });
 
-export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
+export default function LiveCanvas({ kind, focus = 3, view, className = "" }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const sendRef = useRef<((m: FigureMessage) => void) | null>(null);
   const focusRef = useRef(focus);
+  const viewRef = useRef(view);
 
   useEffect(() => {
     focusRef.current = focus;
@@ -39,17 +43,22 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
   }, [focus]);
 
   useEffect(() => {
+    viewRef.current = view;
+    if (view) sendRef.current?.({ type: "view", view });
+  }, [view]);
+
+  useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, phone = innerWidth < 1024;
     let gone = false, worker: Worker | null = null, canvas: HTMLCanvasElement | null = null;
     let seen = false, base = 0, tx = 0, drag: { x: number; tx: number } | null = null;
 
     const measure = () => {
       const w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(devicePixelRatio || 1, 2), k = dpr * Math.min(1, MAX_WIDTH / (w * dpr));
-      sendRef.current?.({ type: "size", w: w * k, h: h * k, view: kind === "hand" ? handView(el, w, h) : kind === "beam" ? beamView(w, h) : undefined });
+      const dpr = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2), k = dpr * Math.min(1, MAX_WIDTH / (w * dpr));
+      sendRef.current?.({ type: "size", w: w * k, h: h * k, view: kind === "hand" ? handView(el, w, h) : kind === "beam" ? beamView(w, h) : viewRef.current });
     };
     const run = () => sendRef.current?.({ type: "run", on: seen && !document.hidden });
     const addCanvas = () => {
@@ -67,7 +76,7 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
     const onPage = async () => {
       const { createRunner } = await import("./runner");
       if (gone) return;
-      sendRef.current = createRunner(addCanvas(), kind, still, onEvent(true));
+      sendRef.current = createRunner(addCanvas(), kind, still, phone, onEvent(true));
       begin();
     };
     // the still picture stays visible until the first frame, and comes back if drawing fails
@@ -92,7 +101,7 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
       w.onmessage = (e: MessageEvent<FigureEvent>) => handle(e.data);
       w.onerror = () => handle("fail");
       const off = addCanvas().transferControlToOffscreen();
-      w.postMessage({ type: "start", canvas: off, kind, still }, [off]);
+      w.postMessage({ type: "start", canvas: off, kind, still, lite: phone }, [off]);
       sendRef.current = m => w.postMessage(m);
       begin();
     };
@@ -134,11 +143,14 @@ export default function LiveCanvas({ kind, focus = 3, className = "" }: Props) {
       else addEventListener("load", () => setTimeout(idle, 500), { once: true });
     };
     const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); boot(); } }, { rootMargin: kind === "hand" ? "0px" : "-60px" });
-    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); });
+    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); }, { rootMargin: phone ? "-8% 0px" : "0px" });
     const ro = new ResizeObserver(measure);
     near.observe(el);
     io.observe(el);
     ro.observe(el);
+    // the hand follows its slot, which changes height when the fonts arrive
+    const slot = el.parentElement?.querySelector("[data-figure-slot]");
+    if (slot) ro.observe(slot);
     document.addEventListener("visibilitychange", run);
     addEventListener("pointermove", move, { passive: true });
     if (kind === "column") {

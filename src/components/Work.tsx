@@ -4,6 +4,7 @@ import { useState } from "react";
 import { projects } from "@/content/projects";
 import { LogoMark } from "./Logo";
 import PrismButton from "./PrismButton";
+import WorkPhone from "./phone/WorkPhone";
 import ProjectPanel from "./ProjectPanel";
 import { Heading, Rise } from "./Rise";
 import Target from "./Target";
@@ -15,7 +16,9 @@ export default function Work() {
   const p = projects[at], n = projects.length;
 
   return (
-    <section id="work" className="wrap relative scroll-mt-6 pt-[92px] pb-[98px]">
+    <section id="work" className="relative lg:scroll-mt-6">
+      <WorkPhone />
+      <div className="wrap relative pt-[92px] pb-[98px] max-lg:hidden">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <Heading text={"Eight things\nI have built"} className="text-[clamp(42px,11.5vw,60px)] leading-[1.1] tracking-[-.014em]" />
         <Rise i={1} className="relative max-w-[358px] pl-7 text-[17px] leading-[26px] text-[#a9bab7] lg:mb-[22px]"><i className="absolute top-[10px] left-0 size-3 bg-mint-2" />Agents, language and vision models, mobile and desktop apps.</Rise>
@@ -78,6 +81,7 @@ export default function Work() {
           );
         })}
       </ul>
+      </div>
       {open && <ProjectPanel project={p} onClose={() => setOpen(false)} />}
     </section>
   );

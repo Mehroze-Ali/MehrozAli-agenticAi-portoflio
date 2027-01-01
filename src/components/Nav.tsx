@@ -5,6 +5,7 @@ import { links } from "@/content/links";
 import Dialog, { closeDialog } from "./Dialog";
 import { Logo } from "./Logo";
 import PrismButton from "./PrismButton";
+import Target from "./Target";
 
 const ITEMS = [["Home", "home"], ["NEURIS", "neuris"], ["Work", "work"], ["Experience", "experience"], ["Services", "services"], ["Contact", "contact"]] as const;
 
@@ -31,8 +32,8 @@ export default function Nav() {
   const touch = links.booking ? { href: links.booking, external: true } : { href: "#contact" };
 
   return (
-    <header className="pointer-events-none fixed top-0 right-[var(--bar,0px)] left-0 z-10 h-[84px] lg:h-[108px]">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(5,9,9,.9),rgba(5,9,9,.72)_60%,rgba(5,9,9,0))] [mask-image:linear-gradient(#000_62%,#0000)] backdrop-blur-[14px]" />
+    <header className="pointer-events-none fixed top-0 right-[var(--bar,0px)] left-0 z-10 h-[84px] max-lg:pt-[env(safe-area-inset-top)] lg:h-[108px]">
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(6,18,17,.82),rgba(6,18,17,.5)_60%,rgba(6,18,17,0))] lg:bg-[linear-gradient(rgba(5,9,9,.9),rgba(5,9,9,.72)_60%,rgba(5,9,9,0))] [mask-image:linear-gradient(#000_62%,#0000)] backdrop-blur-[14px]" />
       <div className="relative mx-auto flex max-w-[1440px] items-start justify-between px-[clamp(16px,4.3vw,62px)] *:pointer-events-auto">
         <a href="#home" aria-label="Mehrose, back to the top" className="mt-3 flex h-11 items-center lg:mt-[25px]"><Logo className="origin-left max-lg:scale-[.82]" /></a>
         <nav aria-label="Main" className="mt-[26px] flex gap-[clamp(18px,2.806vw,40.4px)] max-lg:hidden xl:-translate-x-[11px]">
@@ -48,7 +49,8 @@ export default function Nav() {
       </div>
       {open && (
         <Dialog className="menu pointer-events-auto h-full w-full overflow-y-auto bg-[radial-gradient(120%_70%_at_90%_0,#1f5f59,#070b0b_70%)] open:animate-[swap_.3s_ease-out]" label="Menu" onClose={() => setOpen(false)}>
-            <div className="flex min-h-full flex-col px-5 pb-10">
+            <div aria-hidden="true" className="pointer-events-none fixed top-[16svh] -right-[190px] opacity-60"><Target r={230} /></div>
+            <div className="relative flex min-h-full flex-col px-5 pt-[env(safe-area-inset-top)] pb-[calc(28px+env(safe-area-inset-bottom))]">
               <div className="flex items-start justify-between pt-3">
                 <span className="flex h-11 items-center"><Logo className="origin-left scale-[.82]" /></span>
                 <PrismButton label="Close menu" icon="close" variant="round" d={32} onClick={closeDialog} />
@@ -58,7 +60,10 @@ export default function Nav() {
                   <a key={id} href={`#${id}`} onClick={closeDialog} aria-current={current === id ? "true" : undefined} style={{ "--i": i } as React.CSSProperties} className="rise border-t border-line/20 py-3 text-[clamp(30px,9vw,44px)] leading-tight font-light text-white aria-[current]:text-mint">{label}</a>
                 ))}
               </nav>
-              <div onClick={closeDialog}><PrismButton label="Get in touch" icon="arrow" {...touch} /></div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="-ml-1" onClick={closeDialog}><PrismButton label="Get in touch" icon="arrow" d={40} z={16} {...touch} /></div>
+                <a href={`mailto:${links.email}`} className="flex min-h-11 items-center text-[15.5px] text-pale">{links.email}</a>
+              </div>
             </div>
         </Dialog>
       )}

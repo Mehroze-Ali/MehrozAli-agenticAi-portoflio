@@ -1,11 +1,14 @@
 import { certificates } from "@/content/certificates";
 import { DrawerButton } from "./Drawer";
+import EducationPhone from "./phone/EducationPhone";
 import { Rise } from "./Rise";
 import Target from "./Target";
 
 export default function Education() {
   return (
-    <section id="education" aria-label="Education and certificates" className="wrap grid gap-x-[clamp(40px,4.58vw,66px)] gap-y-14 pt-20 pb-10 lg:grid-cols-[minmax(390px,424fr)_810fr] lg:pb-[58px]">
+    <section id="education" aria-label="Education and certificates" className="relative">
+      <EducationPhone />
+      <div className="wrap grid max-lg:hidden! gap-x-[clamp(40px,4.58vw,66px)] gap-y-14 pt-20 pb-10 lg:grid-cols-[minmax(390px,424fr)_810fr] lg:pb-[58px]">
       <Rise>
         <div className="relative h-[500px] overflow-hidden rounded-[4px] bg-[#0c1f1d]">
           <i className="absolute -top-[260px] -left-[200px] h-[700px] w-[760px] bg-[radial-gradient(closest-side,rgba(118,176,167,.78),rgba(70,132,124,.7)_22%,rgba(63,130,122,.52)_50%,rgba(12,31,29,0))]" />
@@ -38,6 +41,7 @@ export default function Education() {
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </section>
   );

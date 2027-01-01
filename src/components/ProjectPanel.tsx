@@ -38,10 +38,11 @@ export default function ProjectPanel({ project: p, onClose }: { project: Project
                   <>
                     <i className="absolute -top-[80%] left-0 h-[127%] w-full bg-[radial-gradient(closest-side,rgba(58,165,152,.5),rgba(58,165,152,.21)_45%,rgba(58,165,152,0))] lg:-top-[63%] lg:-left-[21%] lg:w-[142%]" />
                     <Visual id={p.id} className="scale-[.86] sm:scale-100 lg:scale-[calc(tan(atan2(var(--u),1px)))]" />
-                    {video && <div className="absolute bottom-3 left-3 lg:bottom-[calc(12*var(--u))] lg:left-[calc(12*var(--u))]"><PrismButton label="Watch the demo" icon="play" d={30} z={14} onClick={() => setPlaying(true)} /></div>}
+                    {video && <div className="absolute top-3 left-3 max-lg:hidden lg:top-auto lg:bottom-[calc(12*var(--u))] lg:left-[calc(12*var(--u))]"><PrismButton label="Watch the demo" icon="play" d={30} z={14} onClick={() => setPlaying(true)} /></div>}
                   </>
                 )}
               </div>
+              {video && !playing && <div className="mt-3 -ml-1 lg:hidden"><PrismButton label="Watch the demo" icon="play" d={34} z={15} onClick={() => setPlaying(true)} /></div>}
             </div>
             <div className="relative mt-9 lg:mt-[calc(62*var(--u))]">
               <h3 className="sr-only">How it works</h3>

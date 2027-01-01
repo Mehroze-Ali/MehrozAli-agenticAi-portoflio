@@ -23,9 +23,9 @@ export function DrawerProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function DrawerButton({ tab, label, icon }: { tab: Tab; label: string; icon: IconName }) {
+export function DrawerButton({ tab, label, icon, d, z }: { tab: Tab; label: string; icon: IconName; d?: number; z?: number }) {
   const open = useContext(Open);
-  return <PrismButton label={label} icon={icon} onClick={() => open(tab)} aria-haspopup="dialog" />;
+  return <PrismButton label={label} icon={icon} d={d} z={z} onClick={() => open(tab)} aria-haspopup="dialog" />;
 }
 
 /** Arrow keys move between tabs, as screen reader users expect. */

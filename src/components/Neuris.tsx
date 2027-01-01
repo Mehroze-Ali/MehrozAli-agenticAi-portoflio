@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { links } from "@/content/links";
 import LiveCanvas from "@/figures/LiveCanvas";
+import NeurisPhone from "./phone/NeurisPhone";
 import PrismButton from "./PrismButton";
 import { Heading, Rise } from "./Rise";
 
@@ -19,7 +20,9 @@ const SIGNALS = [
 export default function Neuris() {
   const [sel, setSel] = useState(3);
   return (
-    <section id="neuris" className="relative overflow-hidden xl:h-[1120px]">
+    <section id="neuris" className="relative lg:overflow-hidden xl:h-[1120px]">
+      <NeurisPhone />
+      <div className="max-lg:hidden xl:contents">
       {/* eslint-disable-next-line @next/next/no-img-element -- still picture behind the canvas, already sized */}
       <img src="/column.webp" alt="" loading="lazy" decoding="async" className="pointer-events-none absolute top-0 left-1/2 h-[clamp(430px,115vw,640px)] w-auto max-w-none -translate-x-1/2 xl:h-full" />
       <LiveCanvas kind="column" focus={sel} className="relative h-[clamp(430px,115vw,640px)] xl:absolute xl:inset-0 xl:h-auto" />
@@ -59,6 +62,7 @@ export default function Neuris() {
             {sel === 3 ? "Read together, then cross-checked before the psychologist sees them." : "Click again to see all three together."}
           </p>
         </div>
+      </div>
       </div>
     </section>
   );
