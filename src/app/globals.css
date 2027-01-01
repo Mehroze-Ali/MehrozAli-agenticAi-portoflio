@@ -15,6 +15,7 @@
   --color-teal: #3aa598;
   --color-stage: #0a1615;
   --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-settle: cubic-bezier(0.165, 0.84, 0.44, 1);
   --ease-glide: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
@@ -42,7 +43,15 @@ dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; co
 .live-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; }
 .live-canvas.is-ready { opacity: 1; }
 
-.name-gradient .split-char { background: linear-gradient(#fff 20%, #cfe9e4); background-clip: text; color: transparent; }
+.name-gradient > span { display: inline-block; animation: lift 0.9s var(--ease-settle) calc(var(--n) * 45ms) backwards; background: linear-gradient(#fff 20%, #cfe9e4); background-clip: text; color: transparent; }
+
+/* things that rise into place once, when Rise.tsx sees them */
+.up, .words > span { opacity: 0; }
+.words > span { display: inline-block; }
+.up[data-in] { opacity: 1; animation: up 0.9s var(--ease-settle) calc(var(--n) * 90ms) backwards; }
+.words[data-in] > span { opacity: 1; animation: lift 0.9s var(--ease-settle) calc(var(--n) * 70ms) backwards; }
+@keyframes up { from { opacity: 0; transform: translateY(34px); } }
+@keyframes lift { from { opacity: 0; transform: translateY(0.45em); } }
 
 .spin { animation: spin-slow 60s linear infinite; }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
@@ -103,5 +112,6 @@ dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; co
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .up, .words > span { opacity: 1; }
   *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
 }

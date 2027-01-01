@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import LiveCanvas from "@/figures/LiveCanvas";
 import Loop from "./phone/Loop";
 import PrismButton from "./PrismButton";
-import SplitText from "./reactbits/SplitText";
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 const ITEMS = [
@@ -29,7 +28,7 @@ export default function Hero() {
           <p className="rise flex items-center gap-4 text-[clamp(11px,3vw,13.5px)] leading-5 tracking-[.16em] text-[#b9d8d3]"><i className="h-[1.5px] w-[38px] shrink-0 bg-line/80 max-sm:w-6" />AI ENGINEER, CO-FOUNDER OF NEURIS</p>
           <h1 aria-label="Mehrose Ali" className="mt-2 -ml-2 max-lg:mt-1 max-lg:flex max-lg:gap-[.24em] max-lg:whitespace-nowrap text-[clamp(50px,14.6vw,104px)] leading-[1.06] font-light tracking-[-.032em] max-lg:-ml-1 lg:text-[clamp(94px,9.167vw,132px)]">
             <span aria-hidden="true" className="contents">
-            <SplitText tag="span" text="Mehrose" splitType="chars" effect="wave" ease="power3.out" duration={0.9} delay={45} trigger="load" textAlign="left" className="name-gradient block! pb-[.08em] tracking-[-.0345em] text-white" />{" "}
+            <span className="name-gradient block pb-[.08em] tracking-[-.0345em] text-white">{[..."Mehrose"].map((c, n) => <span key={n} style={{ "--n": n } as CSSProperties}>{c}</span>)}</span>{" "}
             <span className="rise -mt-[.125em] max-lg:mt-[-.02em] block w-fit bg-[linear-gradient(90deg,#5cc4b5,#d6fff7)] bg-clip-text pr-[.05em] leading-[1.1] text-transparent" style={i(4)}>Ali</span>
             </span>
           </h1>

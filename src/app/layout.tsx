@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={albert.variable}>
       <body>
-        <noscript><style>{".invisible,.split-parent{visibility:visible!important}"}</style></noscript>
+        <noscript><style>{".up,.words>span{opacity:1!important}"}</style></noscript>
         {children}
       </body>
     </html>
