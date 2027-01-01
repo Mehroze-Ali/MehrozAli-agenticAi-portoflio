@@ -47,6 +47,7 @@ dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; co
 @keyframes up { from { opacity: 0; transform: translateY(34px); } }
 @keyframes lift { from { opacity: 0; transform: translateY(0.45em); } }
 
+.target:not(.absolute) { position: relative; }
 .spin { animation: spin-slow 60s linear infinite; }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .float { animation: float 7s ease-in-out infinite; }

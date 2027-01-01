@@ -120,7 +120,7 @@
   .contact { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(100svh, 600px); padding-top: 84px; padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
   .seal { position: absolute; inset: 0; margin: auto; height: min(100%, 94vw, 460px); aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; }
   .seal > * { grid-area: 1 / 1; }
-  .seal svg { display: block; width: 100%; height: 100%; }
+  .seal .target { width: 100% !important; height: 100% !important; }
   .seal .slow { width: 100%; height: 100%; }
   .seal > i { width: 100%; height: 92%; background: radial-gradient(closest-side, #bff5ea55, #bff5ea22 45%, #bff5ea00); }
   .seal .mark { width: auto; height: 29%; animation: float 7s ease-in-out infinite; }
