@@ -82,7 +82,7 @@ dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; co
 .prism:is(:hover, :focus-visible) .rim::before { animation-duration: 3s; }
 @keyframes turn-lens { to { transform: rotate(360deg); } }
 
-/* nothing animates in a section that is off the screen */
+/* nothing animates in a section that is off the screen (phones skip those sections entirely, see phone.css) */
 [data-away] *, [data-away] ::before, [data-away] ::after { animation-play-state: paused !important; }
 
 /* project panel: --u is one design pixel, so it scales with the window as in the design */

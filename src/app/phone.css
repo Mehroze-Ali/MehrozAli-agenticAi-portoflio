@@ -3,9 +3,13 @@
 @media (width < 1024px) {
   html body { background: none; }
 
+  /* sections off the screen are not drawn at all. Each one first remembers its real height (see Backdrop.tsx), so nothing jumps */
+  main > section { contain-intrinsic-size: auto 100vw auto 800px; }
+  main[data-skip] > section { content-visibility: auto; }
+
   /* the lit room behind the page */
   .air { display: block; position: fixed; inset: 0; z-index: -1; height: 100lvh; overflow: hidden; pointer-events: none; background: radial-gradient(90vw 60vh at 12% 20%, #2b716970, #1f5f5800), radial-gradient(90vw 60vh at 96% 92%, #1d5a5470, #1d5a5400), linear-gradient(170deg, #0b1f1d, #081413 60%, #0a1a18); }
-  .air > * { position: absolute; transition: transform 1.8s var(--ease-glide), opacity 1.8s; }
+  .air > * { position: absolute; transition: transform 1.2s var(--ease-glide), opacity 1.2s; }
   .air .circles { left: calc(50% - 300px); top: calc(50% - 300px); opacity: .5; transform: translate(46vw, -18vh); }
   .air .spin { animation: none; }
   .air .dust { inset: -12vh 0; }

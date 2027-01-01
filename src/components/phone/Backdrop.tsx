@@ -15,11 +15,17 @@ export default function Backdrop() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const main = document.getElementById("main"), sections = document.querySelectorAll("main > section");
+    const phone = matchMedia("(width < 1024px)").matches, skips = phone && CSS.supports("content-visibility", "auto");
+    // two frames after everything has its final size, sections off the screen may be skipped
+    let timer = 0;
+    const settle = () => { timer = window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => main?.toggleAttribute("data-skip", true))), 200); };
+    if (skips) void document.fonts.ready.then(settle);
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) el.dataset.at = e.target.id; }), { rootMargin: "-50% 0px -50% 0px" });
     // animations outside the screen stand still (see [data-away] in globals.css)
     const near = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-away", !e.isIntersecting)), { rootMargin: "80px" });
-    document.querySelectorAll("main > section").forEach(s => { io.observe(s); near.observe(s); });
-    return () => { io.disconnect(); near.disconnect(); };
+    sections.forEach(s => { if (phone) io.observe(s); if (!skips) near.observe(s); });
+    return () => { clearTimeout(timer); io.disconnect(); near.disconnect(); };
   }, []);
   return (
     <div ref={ref} data-at="home" aria-hidden="true" className="air">
