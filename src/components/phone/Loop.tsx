@@ -45,7 +45,7 @@ export default function Loop({ name, className = "", style }: { name: "hand" | "
       v ??= make();
       v.play().catch(() => {});
     };
-    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; sync(); });
+    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; sync(); }, { rootMargin: "-10% 0px" });
     io.observe(box);
     document.addEventListener("visibilitychange", sync, { signal: off.signal });
     addEventListener("load", () => { timer = window.setTimeout(sync, 300); }, { signal: off.signal, once: true });
