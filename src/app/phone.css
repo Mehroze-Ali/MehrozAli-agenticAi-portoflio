@@ -108,6 +108,8 @@
 
   /* Services: the band that hides the passing cards takes the colour of the room, not black */
   #services .stage::before { background: linear-gradient(#0c211f00, #0c211f 64px 74%, #0c211f00); }
+  #services .half::before, #services .half::after { transition: none; }
+  #services .card:not(.is-open) .items li { transition: none; }
   #services .find input { background: #0d201ef5; }
 
   /* Education: the result as an instrument reading */
