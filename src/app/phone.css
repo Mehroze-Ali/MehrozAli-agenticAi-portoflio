@@ -35,7 +35,7 @@
   .prism, header > div { backdrop-filter: none !important; }
   .prism { background: radial-gradient(120px 60px at 20% 0, #ffffff2b, #0000 70%), linear-gradient(#2a3534e8, #121a19f2); }
   .prism.bare { background: none; }
-  .rim, .tile::after { animation: none !important; }
+  .rim::before, .tile i::after { animation: none !important; }
   .fire.two { display: none; }
   .lens .fire.glow { filter: none; animation: none; inset: -9px; mask: none; background: radial-gradient(closest-side, #2f8dff00 62%, #5fb9ff66 74%, #ff8a5a33 84%, #0000); }
 
@@ -69,7 +69,7 @@
   @media (width >= 700px) { .cards { --pad: clamp(20px, 4.861vw, 70px); } }
   .project { position: relative; display: flex; flex-direction: column; flex: none; width: var(--w); height: clamp(480px, 66svh, 570px); padding: 0 22px 22px; overflow: hidden; border-radius: 26px; scroll-snap-align: start; scroll-snap-stop: always; }
   .project .glass { position: relative; margin: auto -4px; width: calc(100% + 8px); height: 196px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 20px; background: linear-gradient(#0d2422d9, #07100fe8); }
-  .project:not([data-on=true]) :is(.spin, .fire, .rim) { animation-play-state: paused; }
+  .project:not([data-on=true]) :is(.spin, .fire) { animation-play-state: paused; }
   @supports (animation-timeline: view(inline)) {
     @media (prefers-reduced-motion: no-preference) and (width < 700px) {
       .project { animation: pass linear both; animation-timeline: view(inline); }
