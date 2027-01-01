@@ -40,7 +40,7 @@ export default function Services() {
           {services.map((s, i) => (
             <article key={s.name} className="card">
               <div className="half upper"><h3>{s.name}</h3><div className="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={s.icon} /></svg><i /></div></div>
-              <div className="inside" id={`service-${i}`} inert>
+              <div className="inside" id={`service-${i}`} inert hidden>
                 <div className="pad">
                   <ul className="items">{s.items.map((t, k) => <li key={t} style={{ "--i": k } as CSSProperties}>{t}</li>)}</ul>
                   <div className="meta">

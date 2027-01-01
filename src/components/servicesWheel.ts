@@ -55,6 +55,7 @@ export function startWheel(sec: HTMLElement) {
     shut();
     open = i;
     const c = cards[i];
+    c.inside.hidden = false;
     c.e.classList.add("is-open");
     c.inside.inert = false;
     c.cover.setAttribute("aria-expanded", "true");
@@ -199,6 +200,9 @@ export function startWheel(sec: HTMLElement) {
       put(c, "--sx", `${(22 + c.x * 56).toFixed(1)}%`);
       // while a card is open only its title closes it, so what is inside can be used
       const cover = c.g > 2 ? "height:126px;bottom:auto" : "";
+      // a closed card has nothing inside to style
+      const closed = c.g === 0 && i !== open;
+      if (c.inside.hidden !== closed) c.inside.hidden = closed;
       if (c.last.cover !== cover) c.cover.style.cssText = c.last.cover = cover;
     });
     // once nothing has moved for a while the loop rests until the next scroll, touch or click
