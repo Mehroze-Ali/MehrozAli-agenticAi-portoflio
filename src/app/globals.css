@@ -66,8 +66,8 @@ dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; co
 .prism.bare { background: none; box-shadow: none; backdrop-filter: none; padding: 8px 8px 8px 0; }
 .prism b { font-weight: 400; white-space: nowrap; }
 /* the ring stays still and clips a large gradient that turns behind it: the graphics chip can do that on its own */
-.rim { position: absolute; inset: 0; border-radius: inherit; padding: 1.3px; overflow: hidden; container-type: size; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0.55; transition: opacity 0.4s; pointer-events: none; }
-.rim::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(100cqw + 100cqh); aspect-ratio: 1; margin: calc((100cqw + 100cqh) / -2); background: conic-gradient(#0000 0 8%, #ff5a3c88, #ffd84a99 14%, #fff 17%, #5fe3ff99 20%, #3b6bff88 24%, #0000 32% 58%, #ff4f9a66 64%, #fff8 67%, #56f0d088 71%, #0000 80%); animation: turn-lens 9s linear infinite; }
+.rim { position: absolute; inset: 0; border-radius: inherit; padding: 1.3px; overflow: hidden; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0.55; transition: opacity 0.4s; pointer-events: none; }
+.rim::before { content: ""; position: absolute; left: -22.5%; top: 50%; width: 145%; aspect-ratio: 1; margin-top: -72.5%; background: conic-gradient(#0000 0 8%, #ff5a3c88, #ffd84a99 14%, #fff 17%, #5fe3ff99 20%, #3b6bff88 24%, #0000 32% 58%, #ff4f9a66 64%, #fff8 67%, #56f0d088 71%, #0000 80%); animation: turn-lens 9s linear infinite; }
 .bare .rim { display: none; }
 .lens { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; }
 .lens i { position: absolute; inset: 0; border-radius: 50%; }
